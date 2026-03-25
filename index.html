@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HARKI PHONE</title>
+    <style>
+        :root { --gold: #d4af37; --bg: #000000; --card-bg: #0a0a0a; --red: #ff4444; }
+        body { background: var(--bg); color: white; font-family: sans-serif; padding: 10px; margin: 0; }
+        .header { border: 2px solid var(--gold); border-radius: 15px; padding: 10px; text-align: center; margin-bottom: 15px; }
+        .header h1 { color: var(--gold); margin: 0; font-size: 24px; }
+        .section { background: var(--card-bg); border: 1px solid #222; border-radius: 15px; padding: 12px; margin-bottom: 15px; }
+        .section-title { display: flex; align-items: center; justify-content: flex-end; color: #888; margin-bottom: 8px; font-size: 14px; }
+        input, select { width: 100%; padding: 10px; margin: 5px 0; border-radius: 8px; border: 1px solid #333; background: #000; color: white; box-sizing: border-box; text-align: right; font-size: 14px; }
+        button { width: 100%; padding: 12px; border-radius: 10px; border: none; font-weight: bold; cursor: pointer; margin-top: 5px; font-size: 14px; }
+        .btn-gold { background: var(--gold); color: black; }
+        .btn-purple { background: #8e44ad; color: white; }
+        .btn-green { background: #1db954; color: white; }
+        .btn-red { background: transparent; border: 1px solid var(--red); color: var(--red); }
+        .list-item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #1a1a1a; align-items: center; font-size: 14px; }
+        .total-box { color: var(--gold); font-size: 20px; font-weight: bold; text-align: center; margin-top: 10px; }
+        .del-btn { color: #555; cursor: pointer; padding: 0 5px; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>HARKI PHONE</h1>
+        <div style="font-size: 12px; color: #666;">سیستەمی کارگێڕی هەرکی فۆن</div>
+    </div>
+
+    <div class="section">
+        <div class="section-title">🛠️ چاککردنەوە و ئیکسسوارات</div>
+        <select id="service-name">
+            <option>چاککردنی شاشە</option>
+            <option>گۆڕینی پاتری</option>
+            <option>چاککردنی هێڵ</option>
+            <option>پاککردنەوە</option>
+            <option>شەحن و کێبڵ</option>
+            <option>بەرگی مۆبایل</option>
+            <option>درع (جام)</option>
+        </select>
+        <input type="number" id="service-price" placeholder="نرخ بنووسە...">
+        <button class="btn-gold" onclick="addItem('service')">+ زیادکردن بۆ لیست</button>
+        <div id="service-list"></div>
+        <div class="total-box" id="service-total">کۆ: 0 IQD</div>
+    </div>
+
+    <div class="section">
+        <div class="section-title">💳 کارتەکان و یووسی</div>
+        <select id="card-name">
+            <option>کارتی ئاسیا</option>
+            <option>کارتی کۆڕەک</option>
+            <option>کارتی زەین</option>
+            <option>Fastlink</option>
+            <option>Newroz</option>
+            <option>UC PUBG</option>
+        </select>
+        <input type="number" id="card-price" placeholder="نرخ بنووسە...">
+        <button class="btn-purple" onclick="addItem('card')">+ زیادکردنی کارت</button>
+        <div id="card-list"></div>
+        <div class="total-box" id="card-total">کۆ: 0 IQD</div>
+    </div>
+
+    <div class="section">
+        <input type="number" id="electric-price" placeholder="بڕی پارەی کارەبا...">
+        <button class="btn-green" onclick="addItem('electric')">+ تۆمارکردنی کارەبا</button>
+        <div id="electric-list"></div>
+        <div class="total-box" id="electric-total">کۆ: 0 IQD</div>
+    </div>
+
+    <div class="section" style="border-color: var(--red);">
+        <div class="section-title" style="color: var(--red);">🚩 قەرزارەکان (هەمیشە سوور)</div>
+        <input type="text" id="debt-name" placeholder="ناوی قەرزدار...">
+        <input type="number" id="debt-price" placeholder="بڕی قەرز...">
+        <button class="btn-red" onclick="addItem('debt')">⚠️ تۆمارکردنی قەرز</button>
+        <div id="debt-list"></div>
+    </div>
+
+    <script>
+        const BOT_TOKEN = '8663561381:AAELdgaBCSqemeKKvTGAup8dzsIFEH7_3qE';
+        const CHAT_ID = '720048737';
+
+        function sendToTelegram(msg) {
+            fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage?chat_id=${CHAT_ID}&text=${encodeURIComponent(msg)}&parse_mode=Markdown`);
+        }
+
+        function addItem(type) {
+            let name, price, key, emoji;
+            
+            if (type === 'service') {
+                name = document.getElementById('service-name').value;
+                price = document.getElementById('service-price').value;
+                key = 'harki_services'; emoji = '🛠️';
+            } else if (type === 'card') {
+                name = document.getElementById('card-name').value;
+                price = document.getElementById('card-price').value;
+                key = 'harki_cards'; emoji = '💳';
+            } else if (type === 'electric') {
+                name = 'وەسڵی کارەبا';
+                price = document.getElementById('electric-price').value;
+                key = 'harki_electric'; emoji = '⚡';
+            } else if (type === 'debt') {
+                name = document.getElementById('debt-name').value;
+                price = document.getElementById('debt-price').value;
+                key = 'harki_debts'; emoji = '👤';
+            }
+
+            if (!price) return;
+
+            let data = JSON.parse(localStorage.getItem(key) || "[]");
+            data.push({ name, price: parseInt(price) });
+            localStorage.setItem(key, JSON.stringify(data));
+
+            sendToTelegram(`✅ *تۆمارکردنی نوێ*\n\n${emoji} جۆر: ${name}\n💰 نرخ: ${parseInt(price).toLocaleString()} IQD`);
+
+            // Clear inputs
+            if(type !== 'card' && type !== 'service') document.getElementById(type+'-name').value = "";
+            document.querySelectorAll('input[type="number"]').forEach(i => i.value = "");
+            
+            render();
+        }
+
+        function render() {
+            const types = ['service', 'card', 'electric', 'debt'];
+            const storageKeys = ['harki_services', 'harki_cards', 'harki_electric', 'harki_debts'];
+
+            types.forEach((type, index) => {
+                let data = JSON.parse(localStorage.getItem(storageKeys[index]) || "[]");
+                let listDiv = document.getElementById(type + '-list');
+                let totalDiv = document.getElementById(type + '-total');
+                let total = 0;
+                listDiv.innerHTML = "";
+                
+                data.forEach((item, i) => {
+                    total += item.price;
+                    listDiv.innerHTML += `
+                        <div class="list-item">
+                            <span class="del-btn" onclick="deleteItem('${storageKeys[index]}', ${i})">🗑️</span>
+                            <span>${item.name}</span>
+                            <span>${item.price.toLocaleString()}</span>
+                        </div>`;
+                });
+                if(totalDiv) totalDiv.innerText = `کۆ: ${total.toLocaleString()} IQD`;
+            });
+        }
+
+        function deleteItem(key, index) {
+            let data = JSON.parse(localStorage.getItem(key));
+            data.splice(index, 1);
+            localStorage.setItem(key, JSON.stringify(data));
+            render();
+        }
+
+        window.onload = render;
+    </script>
+</body>
+</html>
